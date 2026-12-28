@@ -4,38 +4,13 @@
  */
 (function () {
   function getRatings() {
-    const ratings = {};
-    const prefix = "rating:";
-    for (let i = 0; i < localStorage.length; i++) {
-      const key = localStorage.key(i);
-      if (key && key.startsWith(prefix)) {
-        const val = parseFloat(localStorage.getItem(key));
-        if (val > 0) ratings[key.slice(prefix.length)] = val;
-      }
-    }
-    if (window.ProfileStore) {
-      try {
-        const ps = window.ProfileStore;
-        if (ps.getAllRatings) return ps.getAllRatings();
-      } catch (_) {}
-    }
-    return ratings;
-  }
-
-  function getStack() {
-    if (window.ProfileStore) return window.ProfileStore.getStack() || [];
-    try { return JSON.parse(localStorage.getItem("myStack") || "[]"); } catch (_) { return []; }
-  }
-
-  function getDirectUse() {
-    if (window.ProfileStore) return window.ProfileStore.getDirectUse() || [];
-    try { return JSON.parse(localStorage.getItem("directUse") || "[]"); } catch (_) { return []; }
+    return window.ProfileStore ? window.ProfileStore.getAllRatings() : {};
   }
 
   function getAllItems() {
     const items = [];
     if (!window.siteData) return items;
-    const categories = ["tools", "knowledge", "podcasts", "youtube", "training", "daily-watch", "bleeding-edge"];
+    const categories = ["tools", "knowledge", "podcasts", "youtube", "training", "dailyWatch", "bleedingEdge"];
     categories.forEach(cat => {
       (window.siteData[cat] || []).forEach(item => {
         items.push({ ...item, category: cat });
@@ -61,8 +36,6 @@
   function recommend(count) {
     count = count || 8;
     const ratings = getRatings();
-    const stack = getStack();
-    const directUse = getDirectUse();
     const allItems = getAllItems();
     const tagProfile = getTagProfile(ratings, allItems);
 

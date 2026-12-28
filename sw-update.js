@@ -1,7 +1,6 @@
 /**
  * SW-Update — Service Worker update detection & user prompt
  * Listens for new service worker versions and prompts the user to refresh.
- * Integrates with the existing toast system (window.showToast).
  *
  * Usage: The script self-initialises. Call window.SWUpdate.check() to
  *        manually trigger an update check at any time.
@@ -13,20 +12,9 @@
   let updateBanner = null;
 
   /**
-   * Show a persistent banner/toast prompting the user to refresh.
+   * Show a persistent banner prompting the user to refresh.
    */
   function showUpdatePrompt() {
-    // Prefer the app's built-in toast system
-    if (typeof window.showToast === "function") {
-      window.showToast("New version available! Click to refresh.", {
-        duration: 0, // persistent
-        action: applyUpdate,
-        actionLabel: "Refresh",
-      });
-      return;
-    }
-
-    // Fallback: create a simple banner
     if (updateBanner) return; // already showing
 
     updateBanner = document.createElement("div");
@@ -96,7 +84,8 @@
    */
   function listenForControllerChange() {
     if (!navigator.serviceWorker) return;
-    let refreshing = false;
+    // The first install also takes control; there is no older version to replace then.
+    let refreshing = !navigator.serviceWorker.controller;
     navigator.serviceWorker.addEventListener("controllerchange", function () {
       if (refreshing) return;
       refreshing = true;

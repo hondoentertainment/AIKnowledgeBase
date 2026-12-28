@@ -43,7 +43,7 @@
       <p class="hero-desc">Your personal AI command center. Curate the tools you love, track what matters, and stay ahead of the curve &mdash; all in one place.</p>
       <div class="hero-cta" aria-label="Primary actions">
         <a href="tools.html" class="hero-cta-btn primary">Explore Tools</a>
-        <a href="stack.html" class="hero-cta-btn secondary">My Stack</a>
+        <a href="path.html" class="hero-cta-btn secondary">Get a Learning Path</a>
       </div>
       <p class="hero-shortcut-hint" aria-hidden="true">Press <kbd>/</kbd> to search · <kbd>Ctrl+K</kbd> command palette · <kbd>?</kbd> shortcuts</p>
       <div class="hero-stats" id="hero-stats" aria-live="polite" aria-atomic="true" role="status">
@@ -136,7 +136,7 @@
         <a href="training.html" class="category-hub-card"><span class="category-hub-icon">🎓</span><span class="category-hub-label">Training</span><span class="category-hub-count category-hub-count-loading" id="hub-training-count">—</span></a>
         <a href="daily-watch.html" class="category-hub-card"><span class="category-hub-icon">📰</span><span class="category-hub-label">Daily Watch</span><span class="category-hub-count category-hub-count-loading" id="hub-daily-watch-count">—</span></a>
         <a href="bleeding-edge.html" class="category-hub-card"><span class="category-hub-icon">⚡</span><span class="category-hub-label">Bleeding Edge</span><span class="category-hub-count category-hub-count-loading" id="hub-bleeding-edge-count">—</span></a>
-        <a href="niche.html" class="category-hub-card"><span class="category-hub-icon">🎯</span><span class="category-hub-label">Niche AI</span><span class="category-hub-count">21</span></a>
+        <a href="niche.html" class="category-hub-card"><span class="category-hub-icon">🎯</span><span class="category-hub-label">Niche AI</span><span class="category-hub-count" id="hub-niche-count">23</span></a>
         <a href="dashboard.html" class="category-hub-card"><span class="category-hub-icon">📊</span><span class="category-hub-label">Dashboard</span><span class="category-hub-count">New</span></a>
       </div>
     </section>
@@ -203,6 +203,7 @@
   <script src="analytics.js" defer></script>
   <script src="card-builder.js" defer></script>
   <script src="app.js" defer></script>
+  <script src="learning-path.js" defer></script>
   <script src="recommendations.js" defer></script>
   <script src="gamification.js" defer></script>
   <script src="command-palette.js" defer></script>
@@ -250,22 +251,20 @@
       var grid = document.getElementById("next-steps-grid");
       if (!grid) return;
 
-      var stack = [];
-      var directUse = [];
-      var wantToTry = [];
-      var ratedCount = 0;
-      try { stack = JSON.parse(localStorage.getItem("myStack") || "[]"); } catch(e) {}
-      try { directUse = JSON.parse(localStorage.getItem("directUse") || "[]"); } catch(e) {}
-      try { wantToTry = JSON.parse(localStorage.getItem("wantToTry") || "[]"); } catch(e) {}
-      for (var i = 0; i < localStorage.length; i++) {
-        var key = localStorage.key(i);
-        if (key && key.startsWith("rating:")) {
-          var val = parseFloat(localStorage.getItem(key));
-          if (val > 0) ratedCount++;
-        }
-      }
+      var store = window.ProfileStore;
+      var stack = store ? store.getStack() : [];
+      var directUse = store ? store.getDirectUse() : [];
+      var wantToTry = store ? store.getWantToTry() : [];
+      var ratedCount = store ? Object.keys(store.getAllRatings()).length : 0;
+      var path = window.LearningPath && window.LearningPath.summary();
 
       var steps = [];
+
+      if (path && path.next) {
+        steps.push({ icon: "🧭", title: "Continue your path: " + path.next, desc: path.done + " of " + path.total + " steps done in " + path.goal + ".", href: "path.html", priority: -1 });
+      } else if (!path) {
+        steps.push({ icon: "🧭", title: "Get a learning path", desc: "Pick a goal and a pace, and get a week-by-week plan from this catalog.", href: "path.html", priority: 0 });
+      }
 
       // Always-available exploration steps
       if (ratedCount < 5) {
@@ -287,7 +286,7 @@
       steps.push({ icon: "🎓", title: "Start a training course", desc: "Level up your AI skills with handpicked training resources for all levels.", href: "training.html", priority: 7 });
       steps.push({ icon: "⚡", title: "See what's bleeding edge", desc: "Stay ahead with the latest cutting-edge AI tools and technologies.", href: "bleeding-edge.html", priority: 8 });
       steps.push({ icon: "📰", title: "Check daily watch", desc: "See today's trending AI news, launches, and must-read content.", href: "daily-watch.html", priority: 9 });
-      steps.push({ icon: "🎯", title: "Explore niche AI tools", desc: "Discover specialized AI tools for taxes, health, legal, travel, and 18 more niches.", href: "niche.html", priority: 10 });
+      steps.push({ icon: "🎯", title: "Explore niche AI tools", desc: "Discover specialized AI tools for taxes, health, legal, travel, and more.", href: "niche.html", priority: 10 });
 
       // Advanced steps for returning users
       if (ratedCount >= 5) {

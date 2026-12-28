@@ -88,7 +88,7 @@
     if (item.lastVerified) {
       var verified = new Date(item.lastVerified);
       var vDays = Math.floor((now - verified) / (1000 * 60 * 60 * 24));
-      if (vDays > 90) return '<span class="freshness-badge freshness-stale" title="Not verified in 90+ days">Needs Review</span>';
+      if (vDays > 90) return '<span class="freshness-badge freshness-stale" title="Link not checked in 90+ days">Needs Review</span>';
     }
     return "";
   }

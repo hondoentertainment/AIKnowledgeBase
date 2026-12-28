@@ -2,9 +2,9 @@
  * AI Knowledge Hub — Service Worker
  * Caches static assets for offline and faster repeat loads.
  * Runtime caching for Google Fonts, stale-while-revalidate for data files,
- * offline fallback page, and skip-waiting message channel.
+ * offline fallback, and skip-waiting message channel.
  */
-const CACHE_NAME = "ai-knowledge-hub-v16";
+const CACHE_NAME = "ai-knowledge-hub-v17";
 const FONT_CACHE = "ai-hub-fonts-v1";
 const DATA_CACHE = "ai-hub-data-v1";
 const FONT_MAX_AGE = 30 * 24 * 60 * 60 * 1000; // 30 days in ms
@@ -32,11 +32,12 @@ const ASSETS = [
   "niche.html",
   "want-to-try.html",
   "dashboard.html",
-  "offline.html",
+  "path.html",
   /* Stylesheets */
   "styles.css",
   "stack.css",
   "about.css",
+  "path.css",
   /* Manifest */
   "manifest.json",
   /* Core scripts */
@@ -64,6 +65,8 @@ const ASSETS = [
   "extend-niche.js",
   "command-palette.js",
   "onboarding.js",
+  "learning-path.js",
+  "path-page.js",
   "recommendations.js",
   "quick-preview.js",
   "keyboard-shortcuts.js",
@@ -78,7 +81,7 @@ const ASSETS = [
   "shareable-lists.js",
 ];
 
-/* ── Offline fallback HTML (used only if offline.html is not cached) ── */
+/* ── Offline fallback HTML ── */
 const OFFLINE_HTML = `<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Offline — AI Knowledge Hub</title><style>body{margin:0;font-family:system-ui,sans-serif;display:flex;align-items:center;justify-content:center;min-height:100vh;background:#faf8f5;color:#1a1816;text-align:center;padding:1rem}h1{font-size:1.25rem;margin-bottom:0.5rem}a{color:#c45c3e;font-weight:600}</style></head><body><div><h1>You're offline</h1><p>Check your connection and try again.</p><p><a href="index.html">Go to homepage</a></p></div></body></html>`;
 
 /* ── Install ── */
@@ -159,23 +162,42 @@ function handleDataFiles(request) {
           cache.put(request, response.clone());
         }
         return response;
-      }).catch(() => cached || new Response("", { status: 503 }));
+      }).catch(async () => cached || (await caches.match(request)) || new Response("", { status: 503 }));
 
       return cached || fetchPromise;
     });
   });
 }
 
-/**
- * Returns an offline fallback for navigation requests.
- * Tries the cached offline.html first, then inline HTML.
- */
+/** The page shown for a navigation that is neither online nor cached. */
 function offlineFallback() {
-  return caches.match("offline.html")
-    .then((page) => page || new Response(OFFLINE_HTML, {
-      status: 200,
-      headers: { "Content-Type": "text/html" },
-    }));
+  return new Response(OFFLINE_HTML, { headers: { "Content-Type": "text/html" } });
+}
+
+/** Network first, so a deploy shows up on the next load; the cache covers offline use. */
+async function networkFirst(request) {
+  try {
+    const response = await fetch(request);
+    if (response.ok && !response.redirected) {
+      const copy = response.clone();
+      caches.open(CACHE_NAME).then((cache) => cache.put(request, copy));
+    }
+    return response;
+  } catch (_) {
+    const path = new URL(request.url).pathname;
+    const cached =
+      (await caches.match(request, { ignoreSearch: true })) ||
+      (path.endsWith("/") ? await caches.match("index.html") : await caches.match(path + ".html"));
+    if (cached) return withoutRedirectFlag(cached);
+    return request.mode === "navigate" ? offlineFallback() : new Response("", { status: 503 });
+  }
+}
+
+/** Browsers refuse to open a page from a stored response that was redirected. */
+function withoutRedirectFlag(response) {
+  if (!response.redirected) return response;
+  const { status, statusText, headers } = response;
+  return new Response(response.body, { status, statusText, headers });
 }
 
 /* ── Fetch handler ── */
@@ -197,23 +219,6 @@ self.addEventListener("fetch", (e) => {
     return;
   }
 
-  // Default: cache-first for static assets, network for everything else
-  e.respondWith(
-    caches.match(e.request).then((cached) => {
-      if (cached) return cached;
-      return fetch(e.request).then((r) => {
-        const clone = r.clone();
-        if (r.ok && (e.request.destination === "document" || e.request.destination === "style" || e.request.destination === "script")) {
-          caches.open(CACHE_NAME).then((cache) => cache.put(e.request, clone));
-        }
-        return r;
-      }).catch(() => {
-        // Navigation requests get the offline fallback page
-        if (e.request.mode === "navigate" || e.request.destination === "document") {
-          return offlineFallback();
-        }
-        return new Response("", { status: 503 });
-      });
-    })
-  );
+  if (url.origin !== self.location.origin) return;
+  e.respondWith(networkFirst(e.request));
 });

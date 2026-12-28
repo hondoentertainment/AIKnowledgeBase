@@ -13,9 +13,9 @@
  *   node daily-update-agent.js scan          — Analyze current data, report gaps
  *   node daily-update-agent.js prompts       — Generate research prompts for finding new content
  *   node daily-update-agent.js add <file>    — Merge validated entries from a JSON file into data.js
- *   node daily-update-agent.js verify        — Check all URLs for broken links (slow)
+ *   node daily-update-agent.js verify        — Check all URLs and stamp lastVerified on the ones that work
  *   node daily-update-agent.js report        — Full daily report (scan + prompts + staleness)
- *   node daily-update-agent.js freshen       — Update lastVerified timestamps on all entries
+ *   node daily-update-agent.js freshen       — Add missing dateAdded/lastVerified fields
  *
  * Designed to be invoked by Claude Code, GitHub Actions, or manually.
  */
@@ -85,6 +85,7 @@ function checkUrl(url, timeout = 8000) {
   return new Promise((resolve) => {
     const mod = url.startsWith("https") ? https : http;
     const req = mod.get(url, { timeout, headers: { "User-Agent": "AIKnowledgeHub/1.0 LinkChecker" } }, (res) => {
+      res.destroy();
       resolve({ url, status: res.statusCode, ok: res.statusCode >= 200 && res.statusCode < 400 });
     });
     req.on("error", () => resolve({ url, status: 0, ok: false }));
@@ -343,53 +344,55 @@ function cmdAdd(filePath) {
 
 // ─── Verify Command ──────────────────────────────────────────
 
+/** Statuses that mean the page is gone. Many live sites answer 403 or 429 to any script. */
+const GONE = new Set([404, 410]);
+const CHECKS_AT_ONCE = 20;
+
+/** Sets lastVerified to `date` on every entry (one per line) whose URL is in `urls`. */
+function stampVerified(content, urls, date) {
+  return content.replace(/^.*\blastVerified\b.*$/gm, (line) => {
+    const url = line.match(/"?\burl"?:\s*"([^"]+)"/);
+    return url && urls.has(url[1]) ? line.replace(/("?lastVerified"?:\s*)"[^"]*"/, `$1"${date}"`) : line;
+  });
+}
+
 async function cmdVerify() {
   heading("URL Verification");
   log(`  Date: ${today()}\n`);
 
-  const data = loadSiteData();
-  const broken = [];
-  let checked = 0;
-
-  for (const [cat, items] of Object.entries(data)) {
-    if (!Array.isArray(items)) continue;
-    log(`  Checking ${cat} (${items.length} URLs)...`);
-
-    // Check in batches of 5 to avoid overwhelming
-    for (let i = 0; i < items.length; i += 5) {
-      const batch = items.slice(i, i + 5);
-      const results = await Promise.all(batch.map((item) => checkUrl(item.url)));
-      for (let j = 0; j < results.length; j++) {
-        checked++;
-        if (!results[j].ok) {
-          broken.push({
-            category: cat,
-            title: batch[j].title,
-            url: batch[j].url,
-            status: results[j].status,
-          });
-        }
-      }
+  const entries = [loadSiteData(), loadNicheData()].flatMap((data) =>
+    Object.entries(data).flatMap(([category, items]) => items.map(({ title, url }) => ({ category, title, url })))
+  );
+  const queue = [...new Set(entries.map(({ url }) => url))];
+  const total = queue.length;
+  const results = new Map();
+  const worker = async () => {
+    while (queue.length) {
+      const url = queue.shift();
+      results.set(url, await checkUrl(url));
     }
+  };
+  await Promise.all(Array.from({ length: CHECKS_AT_ONCE }, worker));
+
+  const working = new Set([...results].filter(([, result]) => result.ok).map(([url]) => url));
+  const broken = entries
+    .map((entry) => ({ ...entry, status: results.get(entry.url).status }))
+    .filter(({ status }) => GONE.has(status));
+
+  for (const file of [DATA_FILE, NICHE_FILE]) {
+    fs.writeFileSync(file, stampVerified(fs.readFileSync(file, "utf-8"), working, today()), "utf-8");
   }
 
   heading("Verification Results");
-  log(`  Checked: ${checked} URLs`);
-  log(`  Broken: ${broken.length}`);
+  log(`  Checked: ${total} URLs`);
+  log(`  Working (lastVerified updated): ${working.size}`);
+  log(`  Gone (404 or 410): ${broken.length}`);
+  log(`  No clear answer (left as they were): ${total - working.size - new Set(broken.map(({ url }) => url)).size}`);
+  broken.forEach((b) => warn(`[${b.category}] ${b.title} → ${b.url} (HTTP ${b.status})`));
 
-  if (broken.length > 0) {
-    log("\n  Broken URLs:");
-    broken.forEach((b) => {
-      warn(`[${b.category}] ${b.title} → ${b.url} (HTTP ${b.status})`);
-    });
-  } else {
-    pass("All URLs are reachable");
-  }
-
-  // Save report
   if (!fs.existsSync(REPORT_DIR)) fs.mkdirSync(REPORT_DIR, { recursive: true });
   const reportPath = path.join(REPORT_DIR, `verify-${today()}.json`);
-  fs.writeFileSync(reportPath, JSON.stringify({ date: today(), checked, broken }, null, 2));
+  fs.writeFileSync(reportPath, JSON.stringify({ date: today(), checked: total, working: working.size, broken }, null, 2));
   log(`\n  Report saved: ${reportPath}`);
 }
 
@@ -462,10 +465,13 @@ function cmdReport() {
 
 // ─── Main ────────────────────────────────────────────────────
 
-const cmd = process.argv[2] || "report";
+const cmd = require.main === module ? process.argv[2] || "report" : "module";
 const arg = process.argv[3];
 
 switch (cmd) {
+  case "module":
+    module.exports = { stampVerified };
+    break;
   case "scan":
     cmdScan();
     break;
@@ -491,7 +497,7 @@ switch (cmd) {
     console.log("  scan      Analyze current data, report gaps and staleness");
     console.log("  prompts   Generate research prompts for finding new content");
     console.log("  add       Merge validated entries from a JSON file into data.js");
-    console.log("  verify    Check all URLs for broken links");
+    console.log("  verify    Check all URLs and stamp lastVerified on the ones that work");
     console.log("  freshen   Add dateAdded/lastVerified metadata to entries");
     console.log("  report    Full daily report (scan + prompts)");
     process.exit(1);
