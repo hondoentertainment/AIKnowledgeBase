@@ -9,6 +9,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Learning paths: six goals, each an ordered plan with something to do at every step
+- Weekly link check that dates working links; browser tests on every pull request
+
+### Fixed
+
+- The desktop sidebar covered the left edge of every page
+- On phones an invisible layer blocked taps, and pages scrolled sideways
+- Dashboard, achievements, recommendations, next steps and activity feed ignored saved ratings and lists
+- Offline use: the service worker never installed because it listed a missing file
+
+### Added (content)
+
 - August 17, 2026 content refresh:
   - Bleeding edge: Claude Opus 5 (July 24 flagship — 1M context, 128K output, five-level effort setting), Gemini 3.7 Flash (August 13 coding/agent workhorse at half its predecessor's price)
 - August 6, 2026 content refresh:

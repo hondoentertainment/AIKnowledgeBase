@@ -94,12 +94,12 @@ Researches, validates, and adds new AI tools, resources, and content to the know
 node daily-update-agent.js scan      # Analyze current data, report gaps
 node daily-update-agent.js prompts   # Generate research prompts for new content
 node daily-update-agent.js add FILE  # Merge validated entries from JSON
-node daily-update-agent.js verify    # Check all URLs for broken links
+node daily-update-agent.js verify    # Check all URLs, date the ones that work
 node daily-update-agent.js freshen   # Add dateAdded/lastVerified metadata
 node daily-update-agent.js report    # Full daily report (scan + prompts)
 ```
 
-**Automated via:** `.github/workflows/daily-update.yml` (runs daily at 08:00 UTC)
+**Automated via:** `.github/workflows/daily-update.yml` checks every link on Mondays at 10:00 UTC, updates `lastVerified` on the ones that work, and redeploys. Finding new items is still a manual step.
 
 ---
 

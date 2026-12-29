@@ -51,6 +51,7 @@
         '<a href="index.html" class="more-menu-link">Home</a>' +
         '<a href="tools.html" class="more-menu-link">Tools</a>' +
         '<a href="search.html" class="more-menu-link">Search</a>' +
+        '<a href="path.html" class="more-menu-link">Learning Path</a>' +
         '<a href="stack.html" class="more-menu-link">My Stack</a>' +
         '<a href="want-to-try.html" class="more-menu-link">Want to Try</a>' +
         '<a href="profiles.html" class="more-menu-link">Profiles</a>' +

@@ -188,17 +188,13 @@
   (function() {
     function init() {
       // Stats
-      let ratedCount = 0, totalRating = 0;
-      for (let i = 0; i < localStorage.length; i++) {
-        const key = localStorage.key(i);
-        if (key && key.startsWith("rating:")) {
-          const val = parseFloat(localStorage.getItem(key));
-          if (val > 0) { ratedCount++; totalRating += val; }
-        }
-      }
-      const stack = (function() { try { return JSON.parse(localStorage.getItem("myStack") || "[]"); } catch(_) { return []; } })();
-      const directUse = (function() { try { return JSON.parse(localStorage.getItem("directUse") || "[]"); } catch(_) { return []; } })();
-      const wantToTry = (function() { try { return JSON.parse(localStorage.getItem("wantToTry") || "[]"); } catch(_) { return []; } })();
+      const store = window.ProfileStore;
+      const ratings = store ? store.getAllRatings() : {};
+      const ratedCount = Object.keys(ratings).length;
+      const totalRating = Object.values(ratings).reduce((sum, value) => sum + value, 0);
+      const stack = store ? store.getStack() : [];
+      const directUse = store ? store.getDirectUse() : [];
+      const wantToTry = store ? store.getWantToTry() : [];
 
       document.getElementById("dash-rated-count").textContent = ratedCount;
       document.getElementById("dash-stack-count").textContent = stack.length;
@@ -250,19 +246,13 @@
       // Rating distribution
       var dist = [0, 0, 0, 0, 0, 0]; // 0.5, 1, 1.5-2, 2.5-3, 3.5-4, 4.5-5
       var labels = ["0.5-1", "1.5-2", "2.5-3", "3.5-4", "4.5-5"];
-      for (var i = 0; i < localStorage.length; i++) {
-        var key = localStorage.key(i);
-        if (key && key.startsWith("rating:")) {
-          var val = parseFloat(localStorage.getItem(key));
-          if (val > 0) {
-            if (val <= 1) dist[0]++;
-            else if (val <= 2) dist[1]++;
-            else if (val <= 3) dist[2]++;
-            else if (val <= 4) dist[3]++;
-            else dist[4]++;
-          }
-        }
-      }
+      Object.values(ratings).forEach(function(val) {
+        if (val <= 1) dist[0]++;
+        else if (val <= 2) dist[1]++;
+        else if (val <= 3) dist[2]++;
+        else if (val <= 4) dist[3]++;
+        else dist[4]++;
+      });
       var maxDist = Math.max.apply(null, dist.slice(0, 5)) || 1;
       var chartEl = document.getElementById("dash-chart");
       chartEl.innerHTML = labels.map(function(label, idx) {
@@ -272,20 +262,19 @@
 
       // Category breakdown
       if (window.siteData) {
-        var cats = ["tools", "knowledge", "podcasts", "youtube", "training", "daily-watch", "bleeding-edge"];
-        var catIcons = { tools: "🔧", knowledge: "📖", podcasts: "🎙️", youtube: "▶️", training: "🎓", "daily-watch": "📰", "bleeding-edge": "⚡" };
+        var cats = ["tools", "knowledge", "podcasts", "youtube", "training", "dailyWatch", "bleedingEdge"];
+        var catIcons = { tools: "🔧", knowledge: "📖", podcasts: "🎙️", youtube: "▶️", training: "🎓", dailyWatch: "📰", bleedingEdge: "⚡" };
         var catEl = document.getElementById("dash-categories");
         catEl.innerHTML = cats.map(function(cat) {
           var items = window.siteData[cat] || [];
           var rated = 0;
           items.forEach(function(it) {
-            var r = localStorage.getItem("rating:" + it.title);
-            if (r && parseFloat(r) > 0) rated++;
+            if (ratings[it.title]) rated++;
           });
           var pct = items.length > 0 ? Math.round((rated / items.length) * 100) : 0;
           return '<div class="dash-cat-row">' +
             '<span class="dash-cat-icon">' + (catIcons[cat] || "📄") + '</span>' +
-            '<span class="dash-cat-name">' + cat.replace(/-/g, " ") + '</span>' +
+            '<span class="dash-cat-name">' + cat.replace(/([A-Z])/g, " $1").toLowerCase() + '</span>' +
             '<div class="dash-cat-bar"><div class="dash-cat-fill" style="width:' + pct + '%"></div></div>' +
             '<span class="dash-cat-pct">' + rated + '/' + items.length + ' (' + pct + '%)</span>' +
           '</div>';

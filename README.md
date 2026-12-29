@@ -23,6 +23,7 @@ Each item needs:
 
 ## Features
 
+- **Learning paths** — Pick a goal, a starting level and a weekly pace to get a week-by-week plan with something to do at every step. Swap steps, track progress, add it to your calendar or share it as a link. The paths are in `learning-path.js`; their titles must match `data.js`
 - **Search** — Instant filter across tools, knowledge, and podcasts (full card actions: rate, stack, I Use This, Want to Try)
 - **Dark mode** — Toggle in the top-right; preference is saved
 - **Auth** — Login, register, Google OAuth (see [auth-setup.html](auth-setup.html) for setup). Sessions last 7 days
@@ -57,6 +58,10 @@ The repo includes a GitHub Actions workflow that deploys on every push to `main`
 5. Click **Deploy**.
 
 Pushes to `main` will auto-deploy to production. PRs get preview URLs.
+
+## Checks
+
+Every pull request runs `node ux-agents.js all` and the browser tests (`npm test`). Every Monday a workflow checks all links, updates `lastVerified` on the ones that work, and redeploys. GitHub pauses scheduled workflows after 60 days without activity; turn it back on under **Actions → Weekly Link Check**.
 
 ## Contributing
 

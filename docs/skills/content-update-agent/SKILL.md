@@ -120,12 +120,7 @@ node daily-update-agent.js verify
 
 ## Automated Pipeline (CI/CD)
 
-The daily update can run via GitHub Actions (`.github/workflows/daily-update.yml`):
-1. Triggered on schedule (cron) or manual dispatch
-2. Runs `scan` to assess current state
-3. Uses Claude Code to research and generate new entries
-4. Runs `add` to validate and insert
-5. Commits and creates a PR for review
+`.github/workflows/daily-update.yml` runs on Mondays or by hand. It checks every link, updates `lastVerified` on the ones that work, commits and redeploys. Links that answer 404 or 410 are listed in the run summary. Researching and adding new items is a manual step.
 
 ## Files
 - `daily-update-agent.js` — Main update script (scan, add, verify, freshen)

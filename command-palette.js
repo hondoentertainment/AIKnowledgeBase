@@ -12,7 +12,8 @@
     { title: "Training", desc: "Courses & training", url: "training.html", icon: "🎓", type: "page" },
     { title: "Daily Watch", desc: "Daily AI updates", url: "daily-watch.html", icon: "📰", type: "page" },
     { title: "Bleeding Edge", desc: "Cutting-edge AI", url: "bleeding-edge.html", icon: "⚡", type: "page" },
-    { title: "Niche AI", desc: "19 specialized categories", url: "niche.html", icon: "🎯", type: "page" },
+    { title: "Niche AI", desc: "23 specialized categories", url: "niche.html", icon: "🎯", type: "page" },
+    { title: "Learning Path", desc: "A week-by-week plan for your goal", url: "path.html", icon: "🧭", type: "page" },
     { title: "Search", desc: "Search everything", url: "search.html", icon: "🔍", type: "page" },
     { title: "My Stack", desc: "Your saved tools", url: "stack.html", icon: "📚", type: "page" },
     { title: "Want to Try", desc: "Flagged items", url: "want-to-try.html", icon: "🔖", type: "page" },
@@ -38,8 +39,8 @@
   function getAllItems() {
     const items = [...PAGES, ...ACTIONS];
     if (window.siteData) {
-      const categories = ["tools", "knowledge", "podcasts", "youtube", "training", "daily-watch", "bleeding-edge"];
-      const pageMap = { tools: "tools.html", knowledge: "knowledge.html", podcasts: "podcasts.html", youtube: "youtube.html", training: "training.html", "daily-watch": "daily-watch.html", "bleeding-edge": "bleeding-edge.html" };
+      const categories = ["tools", "knowledge", "podcasts", "youtube", "training", "dailyWatch", "bleedingEdge"];
+      const pageMap = { tools: "tools.html", knowledge: "knowledge.html", podcasts: "podcasts.html", youtube: "youtube.html", training: "training.html", dailyWatch: "daily-watch.html", bleedingEdge: "bleeding-edge.html" };
       categories.forEach(cat => {
         (window.siteData[cat] || []).forEach(item => {
           items.push({

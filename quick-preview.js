@@ -17,7 +17,7 @@
 
   function findItem(title) {
     if (!window.siteData) return null;
-    const categories = ["tools", "knowledge", "podcasts", "youtube", "training", "daily-watch", "bleeding-edge"];
+    const categories = ["tools", "knowledge", "podcasts", "youtube", "training", "dailyWatch", "bleedingEdge"];
     for (const cat of categories) {
       const found = (window.siteData[cat] || []).find(it => it.title === title);
       if (found) return { ...found, category: cat };

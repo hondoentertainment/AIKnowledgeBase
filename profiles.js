@@ -43,6 +43,7 @@
     const all = getProfileData();
     all[id] = data;
     saveProfileData(all);
+    window.dispatchEvent(new CustomEvent("profile-data-changed"));
   }
 
   /* Migrate legacy localStorage to first profile if needed */
@@ -135,6 +136,24 @@
       const v = localStorage.getItem("rating:" + title);
       return v ? parseFloat(v) : 0;
     },
+    /** Every saved rating above zero, as { title: stars }. */
+    getAllRatings() {
+      const data = getCurrentData();
+      const ratings = {};
+      if (data) {
+        Object.entries(data.ratings || {}).forEach(([title, value]) => {
+          if (value > 0) ratings[title] = value;
+        });
+        return ratings;
+      }
+      for (let i = 0; i < localStorage.length; i++) {
+        const key = localStorage.key(i);
+        if (!key || !key.startsWith("rating:")) continue;
+        const value = parseFloat(localStorage.getItem(key));
+        if (value > 0) ratings[key.slice(7)] = value;
+      }
+      return ratings;
+    },
     setRating(title, value) {
       const id = getActiveProfileId();
       if (id) {
@@ -189,6 +208,20 @@
       } else {
         localStorage.setItem("wantToTry", JSON.stringify(arr));
       }
+    },
+
+    /** The profile's learning path (see learning-path.js), or null. */
+    getPath() {
+      const data = getCurrentData();
+      return (data && data.path) || null;
+    },
+    setPath(path) {
+      const id = getActiveProfileId();
+      if (!id) return;
+      const data = getDataForProfile(id);
+      if (path) data.path = path;
+      else delete data.path;
+      setDataForProfile(id, data);
     },
 
     getProfiles,

@@ -161,107 +161,44 @@
     container.innerHTML = html;
   }
 
-  /* ── auto-hook: monkey-patch localStorage.setItem ──────────── */
-  var _origSetItem = localStorage.setItem.bind(localStorage);
-  var _suppressed = false;
-
-  localStorage.setItem = function (key, value) {
-    _origSetItem(key, value);
-
-    // Don't re-enter when we write the feed itself
-    if (_suppressed) return;
-    _suppressed = true;
-
-    try {
-      detectChange(key, value);
-    } catch (_) { /* swallow */ }
-
-    _suppressed = false;
-  };
-
-  /**
-   * Detect card-builder interactions by inspecting the key being written.
-   */
-  function detectChange(key, value) {
-    // Rating — keys like "rating:ChatGPT"
-    if (key.indexOf("rating:") === 0) {
-      var title = key.substring(7);
-      var stars = parseFloat(value);
-      if (stars > 0) {
-        log("rated", { title: title, value: stars });
-      }
-      return;
-    }
-
-    // Stack
-    if (key === "myStack") {
-      diffArray("myStack", value, "stack_add", "stack_remove");
-      return;
-    }
-
-    // Direct use
-    if (key === "directUse") {
-      diffArray("directUse", value, "direct_use", "direct_use");
-      return;
-    }
-
-    // Want to try
-    if (key === "wantToTry") {
-      diffArray("wantToTry", value, "want_to_try", "want_to_try");
-      return;
-    }
-
-    // ProfileStore bulk data — detect changes in profileData
-    if (key === "profileData") {
-      // handled at the ProfileStore level; too noisy to diff here
-      return;
-    }
+  /* ── record changes to the active profile ──────────────────── */
+  function readState() {
+    var store = window.ProfileStore;
+    if (!store) return null;
+    return {
+      ratings: store.getAllRatings(),
+      stack: store.getStack(),
+      using: store.getDirectUse(),
+      wanted: store.getWantToTry()
+    };
   }
 
-  /* Keep snapshots to diff arrays and detect adds / removes */
-  var _snapshots = {};
-
-  function diffArray(key, newValRaw, addType, removeType) {
-    var prev = _snapshots[key] || [];
-    var next;
-    try { next = JSON.parse(newValRaw); } catch (_) { next = []; }
-    if (!Array.isArray(next)) next = [];
-
-    // detect additions
-    for (var i = 0; i < next.length; i++) {
-      if (prev.indexOf(next[i]) === -1) {
-        log(addType, { title: next[i] });
-      }
-    }
-    // detect removals
-    for (var j = 0; j < prev.length; j++) {
-      if (next.indexOf(prev[j]) === -1) {
-        log(removeType, { title: prev[j] });
-      }
-    }
-
-    _snapshots[key] = next.slice();
-  }
-
-  /* Initialise snapshots from current localStorage state */
-  function initSnapshots() {
-    ["myStack", "directUse", "wantToTry"].forEach(function (key) {
-      try {
-        var raw = localStorage.getItem(key);
-        _snapshots[key] = raw ? JSON.parse(raw) : [];
-      } catch (_) {
-        _snapshots[key] = [];
-      }
+  function logAdded(type, before, after) {
+    after.forEach(function (title) {
+      if (before.indexOf(title) === -1) log(type, { title: title });
     });
   }
 
-  initSnapshots();
+  var last = readState();
 
-  /* ── listen for profile switches ───────────────────────────── */
-  window.addEventListener("profile-changed", function () {
-    // Re-initialise snapshots for the new profile context
-    initSnapshots();
-  });
+  function recordChanges() {
+    var now = readState();
+    if (!now || !last) { last = now; return; }
+    Object.keys(now.ratings).forEach(function (title) {
+      if (now.ratings[title] !== last.ratings[title]) log("rated", { title: title, value: now.ratings[title] });
+    });
+    logAdded("stack_add", last.stack, now.stack);
+    logAdded("stack_remove", now.stack, last.stack);
+    logAdded("direct_use", last.using, now.using);
+    logAdded("want_to_try", last.wanted, now.wanted);
+    last = now;
+  }
+
+  window.addEventListener("profile-data-changed", recordChanges);
+  window.addEventListener("profile-changed", function () { last = readState(); });
+
+  // An earlier version stored its own source code under this key by mistake.
+  localStorage.removeItem("setItem");
 
   /* ── expose ────────────────────────────────────────────────── */
   window.ActivityFeed = {

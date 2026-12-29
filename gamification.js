@@ -19,21 +19,20 @@
     { id: "compare_tools", title: "Analyst", desc: "Compare tools side-by-side", icon: "⚖️", check: () => localStorage.getItem("used_compare") === "true" },
   ];
 
+  function getRatings() {
+    return window.ProfileStore ? window.ProfileStore.getAllRatings() : {};
+  }
+
   function countRatings() {
-    let count = 0;
-    for (let i = 0; i < localStorage.length; i++) {
-      const key = localStorage.key(i);
-      if (key && key.startsWith("rating:") && parseFloat(localStorage.getItem(key)) > 0) count++;
-    }
-    return count;
+    return Object.keys(getRatings()).length;
   }
 
   function getStack() {
-    try { return JSON.parse(localStorage.getItem("myStack") || "[]"); } catch (_) { return []; }
+    return window.ProfileStore ? window.ProfileStore.getStack() : [];
   }
 
   function getWantToTry() {
-    try { return JSON.parse(localStorage.getItem("wantToTry") || "[]"); } catch (_) { return []; }
+    return window.ProfileStore ? window.ProfileStore.getWantToTry() : [];
   }
 
   function getSearchCount() {
@@ -41,21 +40,17 @@
   }
 
   function hasRatingOf(val) {
-    for (let i = 0; i < localStorage.length; i++) {
-      const key = localStorage.key(i);
-      if (key && key.startsWith("rating:") && parseFloat(localStorage.getItem(key)) === val) return true;
-    }
-    return false;
+    return Object.values(getRatings()).includes(val);
   }
 
   function ratedCategories() {
     if (!window.siteData) return 0;
     const cats = new Set();
-    const categories = ["tools", "knowledge", "podcasts", "youtube", "training", "daily-watch", "bleeding-edge"];
+    const ratings = getRatings();
+    const categories = ["tools", "knowledge", "podcasts", "youtube", "training", "dailyWatch", "bleedingEdge"];
     categories.forEach(cat => {
       (window.siteData[cat] || []).forEach(item => {
-        const r = localStorage.getItem("rating:" + item.title);
-        if (r && parseFloat(r) > 0) cats.add(cat);
+        if (ratings[item.title]) cats.add(cat);
       });
     });
     return cats.size;

@@ -91,6 +91,7 @@
       { href: "training.html", id: "training", label: "Training" },
     ];
     const discoverItems = [
+      { href: "path.html", id: "path", label: "Learning Path" },
       { href: "search.html", id: "search", label: "Search" },
       { href: "daily-watch.html", id: "daily-watch", label: "Daily Watch" },
       { href: "bleeding-edge.html", id: "bleeding-edge", label: "Bleeding Edge" },
