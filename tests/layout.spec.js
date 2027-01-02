@@ -47,6 +47,8 @@ test('pages open offline after the first visit', async ({ page, context }) => {
   await expect(page.locator('#tools-grid .card').first()).toBeVisible();
   await page.goto('/path.html');
   await expect(page.locator('#path-form')).toBeVisible();
+  await page.goto('/stack-check.html');
+  await expect(page.locator('#check-form')).toBeVisible();
 });
 
 test('every file the service worker caches exists', () => {

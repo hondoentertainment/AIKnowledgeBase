@@ -276,10 +276,11 @@ function runPerformanceAgent() {
     "playwright.config.js",
     "data.js",
     "niche-data.js",
+    "tool-facts.js",
     "data.example.js",
   ]);
 
-  // jsData covers data.js + niche-data.js + data.example.js, so it must stay
+  // jsData covers data.js + niche-data.js + tool-facts.js + data.example.js, so it must stay
   // above dataJs by at least the size of those siblings (~37KB) — otherwise the
   // combined budget binds first and the per-file dataJs limit is unreachable.
   const budgets = {
@@ -303,7 +304,7 @@ function runPerformanceAgent() {
   for (const f of jsFiles) {
     const size = fileSize(path.join(__dirname, f));
     if (NON_SHIPPED_JS.has(f)) {
-      if (f === "data.js" || f === "niche-data.js") {
+      if (f === "data.js" || f === "niche-data.js" || f === "tool-facts.js") {
         totalJsData += size;
         jsDataDetails.push({ name: f, size });
       }

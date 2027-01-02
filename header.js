@@ -99,6 +99,7 @@
     ];
     const youItems = [
       { href: "stack.html", id: "stack", label: "My Stack" },
+      { href: "stack-check.html", id: "stack-check", label: "Stack Check" },
       { href: "dashboard.html", id: "dashboard", label: "Dashboard" },
       { href: "want-to-try.html", id: "want-to-try", label: "Want to Try" },
       { href: "about.html", id: "about", label: "About" },

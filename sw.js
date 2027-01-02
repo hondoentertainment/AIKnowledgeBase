@@ -4,7 +4,7 @@
  * Runtime caching for Google Fonts, stale-while-revalidate for data files,
  * offline fallback, and skip-waiting message channel.
  */
-const CACHE_NAME = "ai-knowledge-hub-v17";
+const CACHE_NAME = "ai-knowledge-hub-v18";
 const FONT_CACHE = "ai-hub-fonts-v1";
 const DATA_CACHE = "ai-hub-data-v1";
 const FONT_MAX_AGE = 30 * 24 * 60 * 60 * 1000; // 30 days in ms
@@ -33,11 +33,13 @@ const ASSETS = [
   "want-to-try.html",
   "dashboard.html",
   "path.html",
+  "stack-check.html",
   /* Stylesheets */
   "styles.css",
   "stack.css",
   "about.css",
   "path.css",
+  "stack-check.css",
   /* Manifest */
   "manifest.json",
   /* Core scripts */
@@ -67,6 +69,9 @@ const ASSETS = [
   "onboarding.js",
   "learning-path.js",
   "path-page.js",
+  "tool-facts.js",
+  "stack-check.js",
+  "stack-check-page.js",
   "recommendations.js",
   "quick-preview.js",
   "keyboard-shortcuts.js",

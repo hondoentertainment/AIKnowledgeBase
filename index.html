@@ -44,6 +44,7 @@
       <div class="hero-cta" aria-label="Primary actions">
         <a href="tools.html" class="hero-cta-btn primary">Explore Tools</a>
         <a href="path.html" class="hero-cta-btn secondary">Get a Learning Path</a>
+        <a href="stack-check.html" class="hero-cta-btn secondary">Check What You Pay For</a>
       </div>
       <p class="hero-shortcut-hint" aria-hidden="true">Press <kbd>/</kbd> to search · <kbd>Ctrl+K</kbd> command palette · <kbd>?</kbd> shortcuts</p>
       <div class="hero-stats" id="hero-stats" aria-live="polite" aria-atomic="true" role="status">
@@ -264,6 +265,10 @@
         steps.push({ icon: "🧭", title: "Continue your path: " + path.next, desc: path.done + " of " + path.total + " steps done in " + path.goal + ".", href: "path.html", priority: -1 });
       } else if (!path) {
         steps.push({ icon: "🧭", title: "Get a learning path", desc: "Pick a goal and a pace, and get a week-by-week plan from this catalog.", href: "path.html", priority: 0 });
+      }
+
+      if (!store || !store.getStackCheck()) {
+        steps.push({ icon: "💳", title: "Check what you pay for", desc: "See what your AI subscriptions cost each month and which ones overlap.", href: "stack-check.html", priority: 0 });
       }
 
       // Always-available exploration steps

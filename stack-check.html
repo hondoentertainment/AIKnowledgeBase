@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Stack Check | AI Knowledge Hub</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400;14..32,500;14..32,600;14..32,700;14..32,800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="path.css">
+  <link rel="stylesheet" href="stack-check.css">
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#fafafa" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0f1117" media="(prefers-color-scheme: dark)">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta property="og:title" content="Stack Check | AI Knowledge Hub">
+  <meta property="og:description" content="See what your AI subscriptions cost, where they overlap and what is missing.">
+  <meta property="og:type" content="website">
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='36' fill='%236366f1'/%3E%3Cpath d='M90 52l18 36 40 7-29 29 7 40-36-18-36 18 7-40-29-29 40-7z' fill='white'/%3E%3C/svg%3E">
+</head>
+<body data-page="stack-check">
+  <a href="#main-content" class="skip-link">Skip to main content</a>
+  <span id="rating-announcer" class="sr-only" aria-live="polite" aria-atomic="true"></span>
+
+  <div id="header-root"></div>
+  <script src="header.js"></script>
+  <script>Header.render({ activeNav: "stack-check", searchMode: "expandable" });</script>
+  <script src="theme.js"></script>
+  <script src="mobile-ux.js" defer></script>
+  <script src="offline.js" defer></script>
+  <script src="toast.js" defer></script>
+
+  <main class="main" id="main-content">
+    <nav class="breadcrumb" aria-label="Breadcrumb">
+      <a href="index.html" class="breadcrumb-link">Home</a>
+      <span class="breadcrumb-sep" aria-hidden="true">/</span>
+      <span class="breadcrumb-current" aria-current="page">Stack Check</span>
+    </nav>
+
+    <header class="path-header">
+      <h1 class="path-title">Check your AI stack</h1>
+      <p class="path-lead">Say what you need AI for and what you pay for now. See the monthly total, what overlaps and what is missing. Nothing leaves this browser.</p>
+    </header>
+
+    <div class="check-layout">
+      <form class="path-form check-form" id="check-form">
+        <p class="path-note" id="check-prefill" hidden>Started from the tools you saved here. Set the plan you have for each one.</p>
+        <fieldset>
+          <legend>1. What do you need AI for?</legend>
+          <div class="path-choices" id="check-jobs"></div>
+        </fieldset>
+        <fieldset>
+          <legend>2. What do you have now?</legend>
+          <div class="check-add">
+            <label class="sr-only" for="check-add">Add a tool</label>
+            <select id="check-add"></select>
+          </div>
+          <ul class="check-tools" id="check-tools"></ul>
+        </fieldset>
+      </form>
+
+      <section class="check-result" id="check-result" aria-label="Result"></section>
+    </div>
+    <p class="path-note check-source" id="check-source"></p>
+  </main>
+
+  <button type="button" id="back-to-top" class="back-to-top hidden" aria-label="Back to top">↑</button>
+
+  <!-- Mobile bottom navigation -->
+  <nav class="bottom-nav" aria-label="Mobile navigation">
+    <div class="bottom-nav-inner">
+      <a href="index.html" class="bottom-nav-item">
+        <span class="bottom-nav-icon" aria-hidden="true">🏠</span>
+        <span class="bottom-nav-label">Home</span>
+      </a>
+      <a href="tools.html" class="bottom-nav-item">
+        <span class="bottom-nav-icon" aria-hidden="true">🔧</span>
+        <span class="bottom-nav-label">Tools</span>
+      </a>
+      <button type="button" class="bottom-nav-item" id="bottom-search-btn" aria-label="Search">
+        <span class="bottom-nav-icon" aria-hidden="true">🔍</span>
+        <span class="bottom-nav-label">Search</span>
+      </button>
+      <a href="stack.html" class="bottom-nav-item">
+        <span class="bottom-nav-icon" aria-hidden="true">📚</span>
+        <span class="bottom-nav-label">My Stack</span>
+      </a>
+      <button type="button" class="bottom-nav-item" id="bottom-more-btn" aria-label="More pages">
+        <span class="bottom-nav-icon" aria-hidden="true">☰</span>
+        <span class="bottom-nav-label">More</span>
+      </button>
+    </div>
+  </nav>
+
+  <div class="nav-backdrop" id="nav-backdrop" aria-hidden="true"></div>
+
+  <footer class="footer">
+    <span class="footer-logo">&#x2B22;</span>
+    <p>AI Knowledge Hub &mdash; 2026</p>
+    <div class="footer-links">
+      <a href="stack.html" class="footer-link">My Stack</a>
+      <span class="footer-link-sep">·</span>
+      <a href="about.html" class="footer-link">About</a>
+      <span class="footer-link-sep">·</span>
+      <a href="profiles.html" class="footer-link">Profiles</a>
+    </div>
+  </footer>
+
+  <script src="auth.js" defer></script>
+  <script src="profiles.js" defer></script>
+  <script src="data.js" defer></script>
+  <script src="tool-facts.js" defer></script>
+  <script src="stack-check.js" defer></script>
+  <script src="stack-check-page.js" defer></script>
+  <script src="search-utils.js" defer></script>
+  <script src="app.js" defer></script>
+  <script src="command-palette.js" defer></script>
+  <script src="keyboard-shortcuts.js" defer></script>
+  <script src="gamification.js" defer></script>
+  <script src="activity-feed.js" defer></script>
+  <script src="profile-switcher.js" defer></script>
+  <script src="bottom-nav.js" defer></script>
+  <script src="sw-update.js" defer></script>
+  <script>if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});</script>
+</body>
+</html>

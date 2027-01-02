@@ -24,6 +24,7 @@ Each item needs:
 ## Features
 
 - **Learning paths** — Pick a goal, a starting level and a weekly pace to get a week-by-week plan with something to do at every step. Swap steps, track progress, add it to your calendar or share it as a link. The paths are in `learning-path.js`; their titles must match `data.js`
+- **Stack check** — Say what you need AI for and which plans you have to see the monthly total, which tools overlap, a cheaper set that does the same jobs, and what is missing. Nothing is sent anywhere. Prices are in `tool-facts.js`, each with its source page and one checked date: re-read the sources and update `CHECKED` together
 - **Search** — Instant filter across tools, knowledge, and podcasts (full card actions: rate, stack, I Use This, Want to Try)
 - **Dark mode** — Toggle in the top-right; preference is saved
 - **Auth** — Login, register, Google OAuth (see [auth-setup.html](auth-setup.html) for setup). Sessions last 7 days
