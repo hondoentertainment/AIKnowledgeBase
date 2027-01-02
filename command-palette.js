@@ -16,6 +16,7 @@
     { title: "Learning Path", desc: "A week-by-week plan for your goal", url: "path.html", icon: "🧭", type: "page" },
     { title: "Search", desc: "Search everything", url: "search.html", icon: "🔍", type: "page" },
     { title: "My Stack", desc: "Your saved tools", url: "stack.html", icon: "📚", type: "page" },
+    { title: "Stack Check", desc: "Cost, overlaps and gaps in your AI subscriptions", url: "stack-check.html", icon: "💳", type: "page" },
     { title: "Want to Try", desc: "Flagged items", url: "want-to-try.html", icon: "🔖", type: "page" },
     { title: "Profiles", desc: "Manage profiles", url: "profiles.html", icon: "👤", type: "page" },
     { title: "Dashboard", desc: "Personal analytics", url: "dashboard.html", icon: "📊", type: "page" },

@@ -224,6 +224,19 @@
       setDataForProfile(id, data);
     },
 
+    /** The profile's stack check answers (see stack-check.js), or null. */
+    getStackCheck() {
+      const data = getCurrentData();
+      return (data && data.stackCheck) || null;
+    },
+    setStackCheck(stack) {
+      const id = getActiveProfileId();
+      if (!id) return;
+      const data = getDataForProfile(id);
+      data.stackCheck = stack;
+      setDataForProfile(id, data);
+    },
+
     getProfiles,
     getActiveProfileId,
     setActiveProfile(id) {

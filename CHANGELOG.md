@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Stack check: monthly total, overlaps, a cheaper set and gaps for 33 AI subscriptions, with sourced prices
 - Learning paths: six goals, each an ordered plan with something to do at every step
 - Weekly link check that dates working links; browser tests on every pull request
 
@@ -21,6 +22,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added (content)
 
+- January 2, 2027 content refresh:
+  - Bleeding edge: Claude Opus 5.6, Claude Sonnet 5.6, GPT-6.3 Astra, Gemini 4 Neon, Gemini Helium, Nano Banana 3
+  - Tools: renamed products noted (NotebookLM is Gemini Notebook, Cursor is Grok Build, Windsurf is Devin Desktop); Sora 2 marked discontinued
 - August 17, 2026 content refresh:
   - Bleeding edge: Claude Opus 5 (July 24 flagship — 1M context, 128K output, five-level effort setting), Gemini 3.7 Flash (August 13 coding/agent workhorse at half its predecessor's price)
 - August 6, 2026 content refresh:
